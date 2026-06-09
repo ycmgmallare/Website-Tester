@@ -145,6 +145,21 @@
     .nav-scrolled { background: rgba(10,8,5,0.80); backdrop-filter: blur(14px); border-bottom: 1px solid rgba(230,185,121,0.12); }
 
     .display { letter-spacing: -0.045em; line-height: 0.98; }
+
+    /* Currency symbols that emit from "Open an account" buttons on hover */
+    .currency-particle {
+      position: absolute; top: 0; left: 0;
+      pointer-events: none; user-select: none;
+      font-family: 'Montserrat', sans-serif; font-weight: 800;
+      color: #f3d59e; text-shadow: 0 1px 8px rgba(230,185,121,0.55);
+      opacity: 0; z-index: 40; will-change: transform, opacity;
+    }
+    @keyframes currency-rise {
+      0%   { opacity: 0;             transform: translate(var(--cx), 4px)            scale(.55); }
+      18%  { opacity: var(--cmax);   }
+      100% { opacity: 0;             transform: translate(var(--cxEnd), var(--cy))   scale(1.1); }
+    }
+    @media (prefers-reduced-motion: reduce) { .currency-particle { display: none; } }
   </style>
 </head>
 
@@ -167,7 +182,7 @@
 
       <div class="flex items-center gap-3">
         <a href="#" class="hidden sm:inline-flex link-nav text-[15px]">Log in</a>
-        <a href="#cta" class="btn btn-primary text-sm px-5 py-2.5">Open account</a>
+        <a href="#cta" class="btn btn-primary emit-currency text-sm px-5 py-2.5">Open account</a>
         <button id="menuBtn" class="md:hidden p-2 text-gold-100" aria-label="Open menu">
           <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
         </button>
@@ -214,7 +229,7 @@
               Open a multicurrency business account with dedicated IBANs and move money across the world — fast, safe, and entirely on your terms.
             </p>
             <div class="mt-9 flex flex-wrap items-center gap-4">
-              <a href="#cta" class="btn btn-primary px-7 py-3.5 text-[15px]">
+              <a href="#cta" class="btn btn-primary emit-currency px-7 py-3.5 text-[15px]">
                 Open an account
                 <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h10M10 5l4 4-4 4"/></svg>
               </a>
@@ -438,7 +453,7 @@
             <h2 class="display mt-6 text-4xl sm:text-5xl font-extrabold text-gold-50">Banking without borders<br class="hidden sm:block" /> starts <span class="text-gold-grad">here</span></h2>
             <p class="mt-5 max-w-xl mx-auto text-lg text-gold-50/65">Open your Payard account in minutes and move money the way modern business should.</p>
             <div class="mt-9 flex flex-wrap items-center justify-center gap-4">
-              <a href="#" class="btn btn-primary px-8 py-4 text-base">Open an account</a>
+              <a href="#" class="btn btn-primary emit-currency px-8 py-4 text-base">Open an account</a>
               <a href="#" class="btn btn-ghost px-8 py-4 text-base">Talk to sales</a>
             </div>
           </div>
@@ -620,6 +635,44 @@
       // Recompute once images/fonts settle and the hero's final height is known.
       window.addEventListener('load', resize);
       if (!reduceMotion) animate();
+    })();
+  </script>
+
+  <!-- ============ CURRENCY EMIT ON HOVER (Open an account buttons) ============ -->
+  <script>
+    (function () {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const SYMBOLS = ['$', '€', '£', '¥', '₿', '₹', '₣', '₩', '₫', '฿'];
+      const SPAWN_MS = 280;
+
+      function emit(btn) {
+        const w = btn.offsetWidth, h = btn.offsetHeight;
+        const el = document.createElement('span');
+        el.className = 'currency-particle';
+        el.textContent = SYMBOLS[Math.floor(Math.random() * SYMBOLS.length)];
+        el.style.left = (8 + Math.random() * Math.max(1, w - 16)) + 'px';
+        el.style.top = (h * 0.35) + 'px';
+        el.style.fontSize = (16 + Math.random() * 12) + 'px';
+        // drift: start near origin, end higher with a little horizontal wander
+        const drift = (Math.random() - 0.5) * 34;
+        el.style.setProperty('--cx', '0px');
+        el.style.setProperty('--cxEnd', drift.toFixed(1) + 'px');
+        el.style.setProperty('--cy', '-' + (56 + Math.random() * 46).toFixed(0) + 'px');
+        el.style.setProperty('--cmax', (0.32 + Math.random() * 0.26).toFixed(2)); // faint
+        el.style.animation = 'currency-rise ' + (1700 + Math.random() * 1100).toFixed(0) + 'ms cubic-bezier(.22,1,.36,1) forwards';
+        el.addEventListener('animationend', () => el.remove());
+        btn.appendChild(el);
+      }
+
+      document.querySelectorAll('.emit-currency').forEach((btn) => {
+        let timer = null;
+        const start = () => { if (timer) return; emit(btn); timer = setInterval(() => emit(btn), SPAWN_MS); };
+        const stop = () => { clearInterval(timer); timer = null; };
+        btn.addEventListener('mouseenter', start);
+        btn.addEventListener('mouseleave', stop);
+        btn.addEventListener('focus', start);
+        btn.addEventListener('blur', stop);
+      });
     })();
   </script>
 </body>
