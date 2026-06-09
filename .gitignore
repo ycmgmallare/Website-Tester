@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Generated screenshots (local QA artifacts)
+temporary screenshots/
+
+# Reference asset used during build (not part of the deployed site)
+www.payard.io_.png
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.log
